@@ -209,3 +209,7 @@ then no license is granted for reuse of the source files.
 <div align="center">
 <sub>Built as a static research showcase · no tracking, no third-party analytics, no clinical data.</sub>
 </div>
+
+## Preview dataset
+
+[Hugging Face: Ricoooo/CLAIRE](https://huggingface.co/datasets/Ricoooo/CLAIRE) contains **6 paired display examples / 12 WebP images** derived from the public ToothFairy3 source, together with checksums and provenance. This is a small sample release, not the complete benchmark described on the website. Full simulation arrays, clinical cohorts and expert labels are not included. The previews retain CC BY-NC-SA 4.0 attribution.
