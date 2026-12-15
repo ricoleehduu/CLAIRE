@@ -76,13 +76,4 @@ $('#download-audit').addEventListener('click',()=>{
 });
 $('#reset-protocol').addEventListener('click',()=>{locked=null;answers={};finalAnswers={};evidence={};events=[];$('#reference-stage').hidden=true;$('#observation-note').value='';$('#observation-note').disabled=false;$('#rubric-region').disabled=false;$('#lock-button').innerHTML='Lock observation <span>↗</span>';$('#revision-reason').value='';$('#revision-status').textContent='A revision needs visual evidence. Without it, the locked observation is retained.';progress(0);renderRubric();$('#rubric-region').focus();});
 renderRubric();
-// Reuse the existing atlas source counts, aligning display labels with the manuscript.
-const sourceNames={'Shenzhen University':'Collection G / STS24'};
-$('#source-bars').innerHTML=window.LAB.sources.map(([name,cases,pairs])=>`<div class="source-row"><span>${safe(sourceNames[name]||name)}</span><div class="source-track" role="img" aria-label="${safe(name)}: ${pairs.toLocaleString()} pairs"><span style="width:${pairs/3046*100}%"></span></div><b>${pairs.toLocaleString()}</b></div>`).join('');
-const results=[{name:'Native',detail:'R0 · no grounding',agreement:[29,33.1],coverage:[100,100]},{name:'CLAIRE-Base',detail:'R1 · clinical standard',agreement:[45.5,49.6],coverage:[100,99]},{name:'CLAIRE-Loc',detail:'R2 · localized rubric',agreement:[48.6,60.8],coverage:[99.5,93.3]},{name:'CLAIRE-Lock',detail:'R3 · observation locked',agreement:[42.5,62.8],coverage:[99.5,97.6]}];
-function drawResults(metric){
- $('#result-bars').innerHTML=results.map(r=>`<div class="result-row"><div class="result-name">${r.name}<span>${r.detail}</span></div><div class="bar-pair">${r[metric].map((v,i)=>`<div class="result-bar ${i?'adjacent':''}" style="width:${v}%" role="img" aria-label="${r.name}, ${i?'adjacent':'crown'} ${metric}: ${v}%"><span>${v.toFixed(1)}</span></div>`).join('')}</div></div>`).join('');
- $('#result-description').textContent=metric==='agreement'?'Item agreement is measured on valid responses. CLAIRE-Loc raises agreement from 29.0% / 33.1% to 48.6% / 60.8%; locking targets retrieval stability, not a guaranteed increase over localization.':'Valid coverage is reported separately from item agreement. CLAIRE-Lock maintains 99.5% / 97.6% coverage. High coverage alone does not demonstrate correctness.';
-}
-$$('[data-result]').forEach(b=>b.addEventListener('click',()=>{$$('[data-result]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b));});drawResults(b.dataset.result);}));drawResults('agreement');
 })();
