@@ -121,3 +121,4 @@ button[data-running=false]::before{content:'▶'}
 :is(.rail,.steps,.choices,.readout,.cue,.tour-guide,.triptych) button:focus-visible{outline:3px solid #5899fa;outline-offset:3px}
 @media(max-width:760px){.tour-guide{gap:8px;font-size:12px}.tour-guide .advance{min-height:40px}body button[data-running]{min-width:88px;padding-inline:7px;font-size:12px}.cue,.readout{flex-wrap:wrap}.readout>div,.cue>div{flex:1 1 165px}.rail button{padding-inline:8px}}
 #benchmark .plate a{overflow:clip}.triptych{overflow:clip;overflow-clip-margin:6px}.evidence{overflow:clip}
+.evidence .original-link{display:inline-block;color:#285990;font:500 13px/1.5 Arial;padding:6px 12px;text-decoration:underline;text-underline-offset:3px}.tour-guide .meter i{transition:none!important}

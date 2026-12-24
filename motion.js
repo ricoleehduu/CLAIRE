@@ -1,10 +1,11 @@
-function createGuide(anchor,play,names,select){
+function createGuide(anchor,play,names,select,stage,advance){
  const row=document.createElement('div');
  row.className='tour-guide';
  row.innerHTML='<span class="position"></span><div class="meter" aria-hidden="true"><i></i></div><button class="advance"></button>';
  anchor.after(row);
  const next=row.lastElementChild,bar=row.querySelector('i');
- let index=0;
+ let index=0,clock,previous;
+
  next.onclick=()=>select((index+1)%names.length);
  return (i,run,duration,visible,label)=>{
   index=i;
@@ -12,25 +13,38 @@ function createGuide(anchor,play,names,select){
   next.textContent='Next · '+names[(i+1)%names.length]+' →';
   play.textContent=run?'Pause':'Resume';
   play.dataset.running=String(run);
-  bar.getAnimations().forEach(a=>a.cancel());
-  bar.style.transform='scaleX('+((i+1)/names.length)+')';
-  if(run&&visible&&!document.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
-   bar.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration,fill:'forwards'});
+  const key=i+'|'+(label||'');
+  if(previous!==key){
+   previous=key;
+   if(clock)clock.cancel();
+   for(const a of stage.getAnimations({subtree:true}))if(a.tourPaused){a.finish();delete a.tourPaused}
+   clock=bar.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration,fill:'forwards'});
+   clock.onfinish=()=>{if(play.dataset.running==='true')advance()};
+  }
+  if(run&&visible&&!document.hidden){
+   if(clock.playState!=='running')clock.play();
+   freezeScene(stage,true);
+  }else clock.pause();
+ };
+}
+function freezeScene(stage,run){
+ for(const a of stage.getAnimations({subtree:true})){
+  if(!run&&a.playState==='running'){a.pause();a.tourPaused=true}
+  if(run&&a.tourPaused){a.play();delete a.tourPaused}
  }
 }
 (()=>{
 const $=s=>document.querySelector(s), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const orbit=$('.orbit'),cards=[...orbit.children],rail=$('.rail');
-let grid=false,group=-1,playing=!reduced,visible=false,clock;
+let grid=false,group=-1,playing=!reduced,visible=false;
 rail.querySelector('span').remove();
 rail.insertAdjacentHTML('afterbegin','<div class="configs"><button>Amalgam</button><button>Crown</button><button>Implant</button></div><button id="tour"></button>');
 const tabs=[...rail.querySelectorAll('.configs button')];
 orbit.before(rail);
-const heroGuide=createGuide(rail,$('#tour'),tabs.map(t=>t.textContent),j=>tabs[j].click());
+const heroGuide=createGuide(rail,$('#tour'),tabs.map(t=>t.textContent),j=>tabs[j].click(),orbit,()=>{group=(group+1)%3;arrange()});
 function schedule(){
- clearTimeout(clock);
+
  heroGuide(group,playing,group<0?3400:5100,visible,grid?'All 12 views':group<0?'Select a case':'');
- if(playing&&visible&&!document.hidden)clock=setTimeout(()=>{group=(group+1)%3;arrange()},group<0?3400:5100);
 }
 function arrange(replay=false){
  const w=orbit.clientWidth,m=matchMedia("(max-width:730px)").matches,cols=m?2:4,cell=w/cols;
@@ -65,7 +79,7 @@ function arrange(replay=false){
 tabs.forEach((t,i)=>t.onclick=()=>{playing=grid=false;group=i;arrange()});
 $('#layout').onclick=()=>{playing=false;grid=!grid;group=-1;arrange()};
 $('#replay').onclick=()=>{grid=false;playing=!reduced;group=-1;arrange(true)};
-$('#tour').onclick=()=>{playing=!playing;if(playing){grid=false;if(group<0)group=0;arrange()}else schedule()};
+$('#tour').onclick=()=>{playing=!playing;freezeScene(orbit,playing);if(grid){grid=false;group=0;arrange()}else schedule()};
 new IntersectionObserver(([e])=>{visible=e.isIntersecting;schedule()}).observe(orbit);
 document.addEventListener('visibilitychange',schedule);
 let lastWidth=orbit.clientWidth;
@@ -83,12 +97,12 @@ const stages=[
  ['Review','Keep or revise each answer. A failed parse falls back to the locked observation. The audit log retains both decisions.',77,14,21,85]
 ];
 function timeline(root,buttons,copy,control,items,paint){
- let i=0,run=!reduced,inside=false,timer;
+ let i=0,run=!reduced,inside=false;
  function show(){buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));copy.innerHTML='<strong>'+items[i][0]+'</strong>'+items[i][1];paint(i)}
- const guide=createGuide(control.parentElement,control,items.map(a=>a[0]),j=>buttons[j].click());
- function sync(){clearInterval(timer);guide(i,run,4800,inside);if(run&&inside&&!document.hidden)timer=setInterval(()=>{i=(i+1)%items.length;show()},4800)}
+ const guide=createGuide(control.parentElement,control,items.map(a=>a[0]),j=>buttons[j].click(),root,()=>{i=(i+1)%items.length;show();sync()});
+ function sync(){guide(i,run,4800,inside)}
  buttons.forEach((b,j)=>b.onclick=()=>{i=j;run=false;show();sync()});
- control.onclick=()=>{run=!run;sync()};
+ control.onclick=()=>{run=!run;freezeScene(root,run);sync()};
  new IntersectionObserver(([e])=>{inside=e.isIntersecting;sync()},{threshold:.25}).observe(root);
  document.addEventListener('visibilitychange',sync);show();sync();
 }
@@ -150,7 +164,7 @@ timeline($('#overview>.plate'),[...steps.children],$('#explain'),$('#stepPlay'),
 
 ;(()=>{
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const find=n=>document.querySelector('img[src$="paper-'+n+'.webp"]');
+ const find=n=>document.querySelector('figure img[src$="paper-'+n+'.webp"]');
  const block=(tag,cls,parent,txt='')=>{
   const el=document.createElement(tag);el.className=cls;el.textContent=txt;parent.append(el);return el
  };
@@ -161,28 +175,27 @@ timeline($('#overview>.plate'),[...steps.children],$('#explain'),$('#stepPlay'),
   block('h3','',root,title);
   const controls=block('div','choices',root),stage=block('div','theater',root);
   const info=block('div','cue',root),copy=block('div','',info),play=block('button','',info);
-  let step=0,active=false,run=!reduce,timer;
+  let step=0,active=false,run=!reduce;
   const btns=items.map(([name],i)=>{
    const b=block('button','',controls,name);
    b.onclick=()=>{run=false;render(i)};return b
   });
-  const guide=createGuide(info,play,items.map(a=>a[0].replace(/^0[1-3] +/,'')),j=>btns[j].click());
+  const guide=createGuide(info,play,items.map(a=>a[0].replace(/^0[1-3] +/,'')),j=>btns[j].click(),stage,()=>render((step+1)%items.length));
   function sync(){
-   clearTimeout(timer);guide(step,run,delay,active);
-   if(active&&run&&!document.hidden)timer=setTimeout(()=>render((step+1)%items.length),delay);
+   guide(step,run,delay,active);
   }
   function render(i){
    step=i;btns.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
    copy.textContent=items[i][1];root.dataset.step=i;sync()
   }
-  play.onclick=()=>{run=!run;sync()};
+  play.onclick=()=>{run=!run;freezeScene(stage,run);sync()};
   document.addEventListener('visibilitychange',sync);
-  new IntersectionObserver(([e])=>{active=e.intersectionRatio>=.28;sync()},{threshold:[0,.28]}).observe(stage);
+  new IntersectionObserver(([e])=>{active=e.isIntersecting;sync()},{threshold:0}).observe(stage);
   render(0);return {root,stage,controls,render}
  }
  const sources=['ToothFairy3',...'ABCDEFG'].map(x=>x.length===1?'Collection '+x:x);
  const metals=['Amalgam','Bracket','Crown','Crown + amalgam','Post & core','Implant'];
- const atlas=scene('f8','sources','How does the same simulation look across sources?',[
+ const atlas=scene('f8','sources','How does metal appearance vary across sources?',[
  ['Slice','Figure 8 · Simulated amalgam in four sources. The small boxes mark the regions enlarged next.'],
  ['Local crop','Figure 8 · Each crop stays in the same column as its parent slice. Compare the streaks around the metal.'],
  ['Residual','Figure 8 · The residual maps show the spatial pattern of differences in each crop.'],
@@ -221,8 +234,8 @@ timeline($('#overview>.plate'),[...steps.children],$('#explain'),$('#stepPlay'),
  for(const cls of ['base','lift']){
   const image=block('img',cls,plot);image.src=find('f5').src;image.alt=cls==='base'?'Figure 5a, change in boundary F1 versus global SSIM':'';
  }
- const clinical=scene('f6','clinical-tour','Where does agreement change?',[
- ['Scaffold','Figure 6a · On 105 pairs, localization improves both regions. From R2 to R3, adjacent agreement rises from 60.8% to 62.8%, while crown agreement falls from 48.6% to 42.5%.'],
+ const clinical=scene('f6','clinical-tour','How does localization affect clinical agreement?',[
+ ['Localization','Figure 6a · From R2 to R3, locking raises adjacent agreement from 60.8% to 62.8% while crown agreement falls from 48.6% to 42.5%.'],
  ['Library','Figure 6b · Across the tested nonzero library sizes, the two curves remain separated. Green denotes adjacent anatomy and orange denotes the crown.'],
  ['Direction','Figure 6c · Read each row against all 105 pairs. At R3, the direction is correct for 49 adjacent cases and 21 crown cases.'],
  ['Attributes','Figure 6d · At R3, density and texture have the highest plotted error rates. The labels show each attribute’s own denominator.']
@@ -240,5 +253,22 @@ timeline($('#overview>.plate'),[...steps.children],$('#explain'),$('#stepPlay'),
   panel.style.setProperty('--w',w/660*100+'%');
  });
  const legend=block('img','chart-key',clinical.stage);legend.src=find('f6').src;legend.alt='Original Figure 6 legend';
-})();
 
+ // Keep the original plates available without repeating the animated views.
+ for(const [n,scene,title] of [['f8',atlas,'Figure 8'],['sf1',atlas,'Supplementary Figure 1'],['f5',sim,'Figure 5 · All panels'],['f6',clinical,'Figure 6']]){
+  const img=find(n),figure=img.closest('figure'),pair=figure.closest('.paired');
+  const link=img.closest('a');
+  link.textContent=title+' ↗';
+  link.className='original-link';
+  scene.root.append(link);
+  if(n==='sf1')figure.closest('details').remove();
+  else figure.remove();
+  if(pair){
+   const extra=document.createElement('details');
+   extra.className='paper-extra';
+   block('summary','',extra,n==='f8'?'Table 1 · Cohorts and simulation counts':'Table 2 · Compare all three restoration methods');
+   pair.replaceWith(extra);
+   extra.append(...pair.children);
+  }
+ }
+})();
