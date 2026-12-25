@@ -44,7 +44,7 @@ orbit.before(rail);
 const heroGuide=createGuide(rail,$('#tour'),tabs.map(t=>t.textContent),j=>tabs[j].click(),orbit,()=>{group=(group+1)%3;arrange()});
 function schedule(){
 
- heroGuide(group,playing,group<0?3400:5100,visible,grid?'All 12 views':group<0?'Select a case':'');
+ heroGuide(group,playing,group<0?2350:3650,visible,grid?'All 12 views':group<0?'Select a case':'');
 }
 function arrange(replay=false){
  const w=orbit.clientWidth,m=matchMedia("(max-width:730px)").matches,cols=m?2:4,cell=w/cols;
@@ -69,10 +69,10 @@ function arrange(replay=false){
  c.style.zIndex=fan?20-Math.round(Math.abs(i-5.5)*2):active?2:1;
  c.style.opacity=active?1:0;
  c.setAttribute('aria-hidden',String(!active));
- c.style.transitionDelay=active&&!fan&&!grid?j*65+'ms':'0ms';
+ c.style.transitionDelay=active&&!fan&&!grid?j*42+'ms':'0ms';
  c.getAnimations().filter(a=>!('transitionProperty' in a)).forEach(a=>a.cancel());
  c.style.transform=transform;
- if(replay&&!reduced)c.animate([{transform:'translate(-50%,-50%) translateZ(-450px) rotateY(85deg)',opacity:0},{transform:'translate(-50%,-50%) translate3d('+Math.sin(i*.524)*w*.32+'px,'+Math.cos(i*.524)*w*.091+'px,-130px) rotateY(30deg)',opacity:1,offset:.48},{transform,opacity:1}],{duration:1650,delay:i*52,fill:'backwards',easing:'cubic-bezier(.22,.7,.3,1)'});
+ if(replay&&!reduced)c.animate([{transform:'translate(-50%,-50%) translateZ(-450px) rotateY(85deg)',opacity:0},{transform:'translate(-50%,-50%) translate3d('+Math.sin(i*.524)*w*.32+'px,'+Math.cos(i*.524)*w*.091+'px,-130px) rotateY(30deg)',opacity:1,offset:.48},{transform,opacity:1}],{duration:1170,delay:i*36,fill:'backwards',easing:'cubic-bezier(.22,.7,.3,1)'});
  });
  schedule();
 }
@@ -100,7 +100,7 @@ function timeline(root,buttons,copy,control,items,paint){
  let i=0,run=!reduced,inside=false;
  function show(){buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));copy.innerHTML='<strong>'+items[i][0]+'</strong>'+items[i][1];paint(i)}
  const guide=createGuide(control.parentElement,control,items.map(a=>a[0]),j=>buttons[j].click(),root,()=>{i=(i+1)%items.length;show();sync()});
- function sync(){guide(i,run,4800,inside)}
+ function sync(){guide(i,run,3900,inside)}
  buttons.forEach((b,j)=>b.onclick=()=>{i=j;run=false;show();sync()});
  control.onclick=()=>{run=!run;freezeScene(root,run);sync()};
  new IntersectionObserver(([e])=>{inside=e.isIntersecting;sync()},{threshold:.25}).observe(root);
@@ -119,7 +119,7 @@ const steps=$('.steps');
 stages.forEach(([name],i)=>{const b=document.createElement('button');b.textContent='0'+(i+1)+'  '+name;steps.append(b)});
 timeline($('#overview>.plate'),[...steps.children],$('#explain'),$('#stepPlay'),stages,i=>{
  route.setAttribute('d',routes[i]);
- if(!reduced)route.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:1450,delay:350,fill:'backwards'});
+ if(!reduced)route.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:980,delay:220,fill:'backwards'});
  const [,,x,y,w,h]=stages[i];Object.assign($('.halo').style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'})
 });
 })();
@@ -146,14 +146,14 @@ timeline($('#overview>.plate'),[...steps.children],$('#explain'),$('#stepPlay'),
  const animations=pieces.map((el,i)=>el.animate([
  {opacity:0,transform:'perspective(950px) translate3d(-18px,28px,-160px) rotateY(-42deg)'},
  {opacity:1,transform:'perspective(950px) translate3d(0,0,0) rotateY(0deg)'}
- ],{duration:1050,delay:i*590,easing:'cubic-bezier(.2,.72,.25,1)',fill:'both'}));
+ ],{duration:760,delay:i*350,easing:'cubic-bezier(.2,.72,.25,1)',fill:'both'}));
  const finish=()=>{img.style.opacity='';pieces.forEach(el=>el.remove())};
  Promise.all(animations.map(a=>a.finished)).then(finish,finish);
  }else{
  [...entry.target.children].forEach((el,i)=>el.animate([
  {transform:'perspective(900px) translateY(20px) rotateY('+((1-i)*30)+'deg) translateZ(-80px)',opacity:.25},
  {transform:'none',opacity:1}
- ],{duration:860,delay:i*140,easing:'cubic-bezier(.2,.75,.2,1)',fill:'backwards'}));
+ ],{duration:600,delay:i*90,easing:'cubic-bezier(.2,.75,.2,1)',fill:'backwards'}));
  }
  }
  },{threshold:.2});
@@ -200,7 +200,7 @@ timeline($('#overview>.plate'),[...steps.children],$('#explain'),$('#stepPlay'),
  ['Local crop','Figure 8 · Each crop stays in the same column as its parent slice. Compare the streaks around the metal.'],
  ['Residual','Figure 8 · The residual maps show the spatial pattern of differences in each crop.'],
  ...metals.map(m=>[m,'Supplementary Figure 1 · '+m+' across eight sources. Each position keeps the same source as the configuration changes.'])
- ],3900);
+ ],2900);
  const split=block('span','break',atlas.controls,'8 sources');atlas.controls.insertBefore(split,atlas.controls.children[3]);
  atlas.controls.prepend(Object.assign(document.createElement('span'),{textContent:'4 sources'}));
  function crop(el,n,x,y,size,w,h){
@@ -229,7 +229,7 @@ timeline($('#overview>.plate'),[...steps.children],$('#explain'),$('#stepPlay'),
  ['01   SSIM','Figure 5a · AMIFound, 3,048 masked pairs. Points to the right of zero gained global SSIM.'],
  ['02   Boundary F1','Below the horizontal threshold (ΔF1 < −0.011278), boundary quality declined. This occurred in 63.4% of masked pairs.'],
  ['03   Both','The orange intersection accounts for 17.7% of all masked pairs (95% CI 15.5–20.0%). SSIM rose while the boundary deteriorated.']
- ],5600);
+ ],4600);
  const plot=block('div','plot',sim.stage);
  for(const cls of ['base','lift']){
   const image=block('img',cls,plot);image.src=find('f5').src;image.alt=cls==='base'?'Figure 5a, change in boundary F1 versus global SSIM':'';
@@ -239,7 +239,7 @@ timeline($('#overview>.plate'),[...steps.children],$('#explain'),$('#stepPlay'),
  ['Library','Figure 6b · Across the tested nonzero library sizes, the two curves remain separated. Green denotes adjacent anatomy and orange denotes the crown.'],
  ['Direction','Figure 6c · Read each row against all 105 pairs. At R3, the direction is correct for 49 adjacent cases and 21 crown cases.'],
  ['Attributes','Figure 6d · At R3, density and texture have the highest plotted error rates. The labels show each attribute’s own denominator.']
- ],6800);
+ ],5450);
  const track=block('div','panels',clinical.stage);
  [0,179,292,494,660].slice(0,4).forEach((x,i)=>{
   const panel=block('button','panel3',track);
