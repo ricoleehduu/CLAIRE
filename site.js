@@ -4,23 +4,27 @@ const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let metal='amalgam', method='amifound', loadVersion=0;
 const names={amifound:'AMIFound',horuseye:'HorusEye',reference:'Clean reference'};
+const slices={sts0011:'0180',sts0024:'0230',sts0007:'0197',tf3:'0052'};
 const range=$('#compare-range');
 function split(){ $('#compare').style.setProperty('--split',range.value+'%');range.setAttribute('aria-valuetext',range.value+' percent metal-affected image'); }
 range.addEventListener('input',split);
 async function changeImages(){
- const version=++loadVersion, before=`assets/${metal}-before.webp`,after=`assets/${metal}-${method}.webp`;
+ const key=$('#compare-case').value, prefix=key==='tf3'?'':key+'-';
+ const version=++loadVersion, before=`assets/${prefix}${metal}-before.webp`,after=`assets/${prefix}${metal}-${method}.webp`;
  $('#image-status').textContent='Loading comparison';
  try {
   await Promise.all([before,after].map(src=>new Promise((resolve,reject)=>{const img=new Image();img.onload=resolve;img.onerror=reject;img.src=src;})));
   if(version!==loadVersion)return;
   $('#before-image').src=before;$('#after-image').src=after;
-  $('#before-image').alt=`ToothFairy3 slice with simulated ${metal} artifacts`;
+  $('.scan-corner').textContent='AXIAL / '+slices[key];
+  $('#before-image').alt=`${key==='tf3'?'ToothFairy3':'STS24'} slice with simulated ${metal} artifacts`;
   $('#after-image').alt=`${names[method]} of the same simulated ${metal} slice`;
   $('#after-label').textContent=method==='reference'?'CLEAN REFERENCE':'RESTORED';
   $('#image-status').textContent=`${metal} comparison ready, ${names[method]}`;
  }catch{if(version===loadVersion)$('#image-status').textContent='Could not load this comparison. Please try again.';}
 }
 $$('[data-metal]').forEach(b=>b.addEventListener('click',()=>{metal=b.dataset.metal;$$('[data-metal]').forEach(x=>{const active=x===b;x.classList.toggle('active',active);x.setAttribute('aria-pressed',String(active));});changeImages();}));
+$('#compare-case').addEventListener('change',changeImages);
 $('#method-select').addEventListener('change',e=>{method=e.target.value;changeImages();});
 $('#expand-viewer').addEventListener('click',()=>{$('#modal-before').src=$('#before-image').src;$('#modal-after').src=$('#after-image').src;$('#modal-label').textContent=names[method];$('#image-dialog').showModal();});
 $('#close-viewer').addEventListener('click',()=>$('#image-dialog').close());
@@ -54,8 +58,19 @@ $('#lock-button').addEventListener('click',()=>{
  finalAnswers={...answers};events=[{action:'LOCK',at:locked.lockedAt}];
  $$('[data-answer]').forEach(x=>x.disabled=true);$('#observation-note').disabled=true;$('#rubric-region').disabled=true;$('#lock-button').disabled=true;$('#lock-button').textContent='Observation locked ✓';$('#answer-progress').textContent='Original answers are immutable';
  $('#reference-stage').hidden=false;progress(2);
- const cards=window.LAB.demo.filter(x=>x.tasks.includes(region)).slice(0,3);
- $('#precedent-cards').innerHTML=cards.map((c,i)=>`<article class="precedent-card">${window.phantom(c.seed+40)}<div><h4>Illustrative precedent ${String(i+1).padStart(2,'0')}</h4><p>Synthetic teaching card · not expert labels</p><div class="precedent-labels">${c.ratings.filter(r=>r.task===region).map((r,j)=>`<span>${rubric[region][j][0]}: ${r.value?'Y':'N'}</span>`).join('')}</div></div></article>`).join('');
+ const cards=[['0011','0180',230],['0024','0230',161],['0009','0163',161]];
+ const panel=$('#precedent-cards');
+ panel.innerHTML=cards.map(([id,z,width])=>`<article class="precedent-card"><button type="button" data-pair="${id}" aria-label="Compare restored and original STS24 case ${id}"><img src="assets/sts${id}-amalgam-amifound.webp" alt="AMIFound restoration of STS24 case ${id}"/><span>Compare pair ↗</span></button><h4>STS24 · ${id}</h4><p>Slice ${z} · ${width} mm across</p></article>`).join('');
+ panel.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  const id=b.dataset.pair;
+  const dlg=$('#single-scan');
+  const compare=document.createElement('div');
+  compare.className='pair-view';
+  compare.innerHTML=`<h3>STS24 · ${id} · Simulated amalgam</h3><div class="pair-columns">${['amifound','reference'].map((key,i)=>`<figure><img src="assets/sts${id}-amalgam-${key}.webp" alt="STS24 ${id} ${key}"><figcaption>${i?'Original slice':'AMIFound restoration'}</figcaption></figure>`).join('')}</div>`;
+  dlg.querySelector('img').hidden=true;dlg.append(compare);dlg.classList.add('show-pair');
+  dlg.addEventListener('close',()=>{compare.remove();dlg.classList.remove('show-pair');dlg.querySelector('img').hidden=false},{once:true});
+  dlg.showModal();
+ });
  $('#revise-item').innerHTML=rubric[region].map(([code,title])=>`<option value="${code}">${code} · ${title}</option>`).join('');audit();
  $('#reference-stage').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
 });
@@ -71,7 +86,7 @@ $('#keep-original').addEventListener('click',()=>{if(!locked)return;const item=$
 $('#download-audit').addEventListener('click',()=>{
  if(!locked)return;
  const convert=a=>Object.fromEntries(Object.entries(a).map(([key,v])=>[key,v==='uncertain'?null:v==='yes']));
- const record={schema:'claire-walkthrough-v1',status:'visitor_demonstration_not_expert_ground_truth',sample:'ToothFairy3S_0026_z0052_amalgam_amifound',region,original:{...locked,answers:convert(locked.answers)},final:{answers:convert(finalAnswers),evidence},events,precedents:'synthetic_teaching_cards_not_retrieval',modelInference:false};
+ const record={schema:'claire-walkthrough-v1',status:'visitor_demonstration_not_expert_ground_truth',sample:'STS24_Train_Labeled_0007_z0197_amalgam_amifound',region,original:{...locked,answers:convert(locked.answers)},final:{answers:convert(finalAnswers),evidence},events,precedents:{selection:'fixed_unscored_examples',cases:['STS24-0011','STS24-0024','STS24-0009']},modelInference:false};
  const url=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='claire-observation-audit.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 $('#reset-protocol').addEventListener('click',()=>{locked=null;answers={};finalAnswers={};evidence={};events=[];$('#reference-stage').hidden=true;$('#observation-note').value='';$('#observation-note').disabled=false;$('#rubric-region').disabled=false;$('#lock-button').innerHTML='Lock observation <span>↗</span>';$('#revision-reason').value='';$('#revision-status').textContent='A revision needs visual evidence. Without it, the locked observation is retained.';progress(0);renderRubric();$('#rubric-region').focus();});

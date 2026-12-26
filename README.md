@@ -140,9 +140,10 @@ tools. See [attribution and processing](anatomy-v2/ATTRIBUTION.txt).
   <img src="docs/site-lab-library.webp" alt="Evidence Lab browsing real public CBCT slices" width="900">
 </p>
 
-The published Evidence Lab is a **static** build over real public-source slices — 18 ToothFairy3
-cases plus six clean/degraded metal pairs. Each card states what it is: *public reference · real
-slice*, *image only · no expert labels*. Nothing is fabricated to fill a table.
+The [case library](https://ricoleehduu.github.io/CLAIRE/lab/#library) contains 6 wide-field
+STS24 training cases and 18 ToothFairy3 examples. Each pairs a reference slice with a
+simulated metal artifact. The study's expert ratings are not part of this public library.
+See the [source and display notes](lab/ATTRIBUTION.txt).
 
 <p align="center">
   <img src="docs/site-lab-detail.webp" alt="Clean reference and metal-affected slice of the same case" width="640">
@@ -150,7 +151,7 @@ slice*, *image only · no expert labels*. Nothing is fabricated to fill a table.
 
 You can still rate any slice yourself: uploads and ratings stay in your browser's IndexedDB, the
 protocol still locks your first observation, and exports are explicitly marked as unverified and
-image-free. Precedent cards inside the walkthrough are labelled synthetic teaching examples.
+image-free. The walkthrough compares three fixed STS24 restoration pairs after observation locking. These examples have no expert scores and are not selected by a retrieval model.
 
 ## Repository layout
 

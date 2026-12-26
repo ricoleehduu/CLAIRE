@@ -1,7 +1,7 @@
 Public-source slices in this folder
 ===================================
 
-All images are derived from ToothFairy3 CBCT volumes (public corpus, CC BY-NC-SA 4.0).
+PUB images and metal cards are derived from ToothFairy3 CBCT volumes (public corpus, CC BY-NC-SA 4.0).
 Each slice is a real reference CBCT slice; the metal insertion is a simulation produced by
 the CLAIRE pipeline and is not a clinical acquisition.
 
@@ -12,3 +12,5 @@ the CLAIRE pipeline and is not a clinical acquisition.
 
 Reference: Bolelli et al., ToothFairy3 challenge (MICCAI 2025); see the project page
 anatomy-v2/ATTRIBUTION.txt for the full citation set.
+
+STS24 examples use Train-Labeled cases 0007, 0011, 0024, 0009, 0014 and 0028. Full axial images are displayed rotated clockwise by 90 degrees. Approximate width is the matrix width times pixel spacing. The parent project uses AMIFound and HorusEye outputs for selected cases. These display derivatives retain the STS24 terms. Source: https://github.com/ricoleehduu/STS-Challenge-2024 . No expert assessments are attached to the public samples.

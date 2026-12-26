@@ -39,3 +39,20 @@ body .hero{padding-block:24px}.hero h1{font-size:48px!important;margin-bottom:8p
 #comparison .image-label,#comparison .drag-hint,#comparison .scan-corner{background:#0a1b32d9;color:#fff;font-size:clamp(9px,.77vw,12px);border-radius:4px;letter-spacing:.065em}
 #comparison .scan-corner{padding:4px 7px}
 #comparison .divider span{color:white;background:#1751c2;box-shadow:0 0 0 4px #e4f0ff59}
+.slice-picker{display:flex;align-items:center;justify-content:center;gap:12px;font-size:16px;color:#234468}
+.slice-picker select{font:inherit;color:#143868;background:white;border:1px solid #aac6e5;border-radius:8px;padding:9px 12px;max-width:82%}
+#precedent-cards .precedent-card{display:block;min-width:0;padding:12px}
+.precedent-card button{position:relative;display:block;padding:0;background:#060b13;width:100%;border-radius:6px;overflow:hidden;border:none;cursor:zoom-in}
+.precedent-card button img{width:100%;display:block;aspect-ratio:1;object-fit:contain}
+.precedent-card button span{position:absolute;right:8px;bottom:8px;border-radius:5px;background:#0e2745ed;color:#fff;padding:6px 9px;font-size:14px}
+#precedent-cards h4{margin:12px 0 4px;font-size:17px}
+#precedent-cards p,#protocol .revision-box label,#protocol .revision-box select,#protocol .revision-box .button{font-size:15px;line-height:1.4}
+#protocol .revision-box select{height:auto;padding:10px}
+#single-scan.show-pair{width:min(1150px,94vw);max-width:94vw;max-height:92vh;overflow:auto;padding:18px}
+#single-scan.show-pair>img{display:none}
+.pair-columns{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pair-columns figure{margin:0;min-width:0;text-align:center}
+#single-scan .pair-columns img{width:100%;max-height:67vh;object-fit:contain;background:black}
+.pair-view h3{font-size:19px;margin:0 0 12px}
+.pair-columns figcaption{font-size:16px;padding:6px;color:#172d48}
+@media(max-width:700px){.pair-columns,#precedent-cards{grid-template-columns:1fr}#single-scan .pair-columns img{max-height:32vh}#single-scan.show-pair{padding:12px}}

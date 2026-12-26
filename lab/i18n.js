@@ -1,7 +1,23 @@
 'use strict';
 // UI copy only. Annotation values and user-authored evidence are never translated.
 const EN_COPY={
-  "公开真实影像": "Public real data",
+  "牙科 CBCT 数据图谱":"Dental CBCT atlas",
+  "按来源和金属类型查看模拟数据，或选择一张切片开始评分。":"Explore simulations by source and metal type, or choose a slice to score.",
+  "金属伪影遮住了哪些局部结构？":"Which structures do metal artifacts obscure?",
+  "从牙冠边界或邻近结构开始。先记录五项观察，再锁定答案，最后参考其他病例。":"Inspect the crown or adjacent anatomy. Record five observations and lock your answers before comparing other cases.",
+  "浏览病例 →":"Browse cases →",
+  "原始切片与模拟金属伪影":"Original and simulated slices",
+  "对照原始切片与模拟金属伪影": "Compare original slices with simulated artifacts",
+  "论文统计涵盖 430 条专家记录。公开浏览区提供 24 个示例，不公开专家记录。": "The study includes 430 expert records. Explore 24 public examples below. Expert records remain private.",
+  "STS24 与 ToothFairy3 公开训练切片。下方仅供影像对照，不含专家评分。": "STS24 and ToothFairy3 training slices. Compare paired images without expert ratings.",
+  "筛选来源": "Filter by dataset",
+  "浏览公开病例": "Public cases",
+  "STS24 训练集，模拟金属插入": "STS24 training data with simulated metal",
+  "模拟金属": "Simulated metal",
+  "以下为其他公开病例的模拟对照，没有专家评分，不按相似度排序。": "Other public simulations, without expert ratings or similarity ranking.",
+  "开始评分 ↗": "Start scoring ↗",
+  "全部来源": "All sources",
+  "公开示例": "Public samples",
   "全部金属": "All metals",
   "公开参考 · 真实切片": "Public reference · real slice",
   "仅影像 · 无专家标签": "Image only · no expert labels",
@@ -26,7 +42,7 @@ const EN_COPY={
   "主导航": "Main navigation",
   "数据图谱": "Data atlas",
   "CBCT 评分": "CBCT scoring",
-  "专家证据库": "Expert library",
+  "专家证据库": "Case library",
   "我的标注": "My annotations",
   "本地研究工作区": "Local research workspace",
   "从影像观察，到可追溯的证据。": "From image observations to traceable evidence.",
@@ -40,7 +56,7 @@ const EN_COPY={
   "本地标注者，无身份认证": "Local annotator · Identity not verified",
   "数据有出处，判断有依据。": "Traceable data. Evidence-based judgments.",
   "关闭弹窗": "Close dialog",
-  "AgentMAR CBCT 多中心模拟数据与专家证据工作台": "AgentMAR multi-source CBCT simulation and expert evidence workspace",
+  "CLAIRE CBCT 多中心模拟数据与专家证据工作台": "CLAIRE multi-source CBCT simulation and expert evidence workspace",
   "看见数据的广度。": "Explore the breadth of the data.",
   "多来源、多金属、多层次证据，让 CBCT 质量评价更可追溯。": "Multiple sources, metal types and levels of evidence for traceable CBCT evaluation.",
   "↓ 导出来源统计": "↓ Export source statistics",
@@ -313,7 +329,7 @@ const ZH_DECORATIVE={
  'YOUR FIRST OBSERVATION':'第一次独立观察','PROVENANCE & PROTOCOL':'数据来源与研究协议','IMMUTABLE OBSERVATION':'已锁定的原始观察',
  'RUBRIC EVALUATION':'量表评价','EVIDENCE SCALE':'证据规模','MANIFEST':'数据清单',
  'Clean reference':'清洁参考','Metal-affected':'金属退化',
- 'AgentMAR / Research prototype':'AgentMAR / 研究原型','AgentMAR · Anatomy-aware evaluation':'AgentMAR · 解剖感知评价'
+ 'CLAIRE / Research prototype':'CLAIRE / 研究原型','CLAIRE · Anatomy-aware evaluation':'CLAIRE · 解剖感知评价'
 };
 let uiLanguage='en';
 try{if(localStorage.getItem('agentmar-language')==='zh')uiLanguage='zh'}catch{}
@@ -323,7 +339,7 @@ function englishCopy(source){
  if(Object.prototype.hasOwnProperty.call(EN_COPY,source))return EN_COPY[source];
  let match;
  if((match=source.match(/^(银汞合金|正畸托槽|牙冠＋银汞|牙冠|桩核|种植体) · (P\d{3,})$/)))return `${EN_COPY[match[1]]} · ${match[2]}`;
- if((match=source.match(/^(PUB-\d+) · (银汞合金|正畸托槽|牙冠＋银汞|牙冠|桩核|种植体)$/)))return `${match[1]} · ${EN_COPY[match[2]]}`;
+ if((match=source.match(/^((?:PUB|STS24)-\d+) · (银汞合金|正畸托槽|牙冠＋银汞|牙冠|桩核|种植体)$/)))return `${match[1]} · ${EN_COPY[match[2]]}`;
  if((match=source.match(/^当前 (\d+) 个来源 · ([\d,]+) 病例 · ([\d,]+) 图像对$/)))return `${match[1]} sources · ${match[2]} cases · ${match[3]} pairs`;
  if((match=source.match(/^当前浏览器本地保存 (\d+) 条记录。未连接账户或服务器，不同步到其他设备；本地标注者身份未认证。上传图像保存在 IndexedDB，导出 JSON 不包含图像。$/)))return `${match[1]} records stored in this browser. No account or server sync; the local annotator is unverified. Uploaded images are stored in IndexedDB and are not included in JSON exports.`;
  if((match=source.match(/^(\d+) \/ (\d+) · (\d+) 条$/)))return `${match[1]} / ${match[2]} · ${match[3]} records`;
@@ -365,8 +381,8 @@ function localize(root=document.body){
   }attributeCache.set(el,previous);
  });
  document.documentElement.lang=uiLanguage==='en'?'en':'zh-CN';
- document.title=uiLanguage==='en'?'AgentMAR · CBCT Evidence Lab':'AgentMAR · CBCT 证据实验室';
- document.querySelector('meta[name="description"]').content=uiLanguage==='en'?EN_COPY['AgentMAR CBCT 多中心模拟数据与专家证据工作台']:'AgentMAR CBCT 多中心模拟数据与专家证据工作台';
+ document.title=uiLanguage==='en'?'CLAIRE · CBCT Evidence Lab':'CLAIRE · CBCT 证据实验室';
+ document.querySelector('meta[name="description"]').content=uiLanguage==='en'?EN_COPY['CLAIRE CBCT 多中心模拟数据与专家证据工作台']:'CLAIRE CBCT 多中心模拟数据与专家证据工作台';
  document.querySelectorAll('[data-language]').forEach(button=>{button.setAttribute('aria-pressed',String(button.dataset.language===uiLanguage));button.classList.toggle('active',button.dataset.language===uiLanguage)});
 }
 // Localize after rendering without replacing DOM elements, form values or handlers.
