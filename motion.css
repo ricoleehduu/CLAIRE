@@ -182,6 +182,24 @@ body button[data-running]:hover{background:#164794;color:white}
 
 body #explore{padding-top:25px}
 #explore h1{margin-bottom:9px}
+.byline{margin:16px auto 7px;text-wrap:balance;font:600 clamp(16px,1.32vw,19px)/1.6 Arial,sans-serif;color:#123663}
+.byline>span{display:inline-block;white-space:nowrap;margin:0 .32em}
+.byline a{color:#174eb5}
+.byline a:hover,.byline a:focus-visible{text-decoration:underline;text-underline-offset:4px}
+.byline sup,.institutions sup{font-size:.68em;line-height:0;color:#2456a4;vertical-align:super}
+.byline sup{margin-left:2px}.institutions sup{margin-right:4px;font-weight:700}
+.institutions{color:#213e60;font-size:15px;line-height:1.45;text-wrap:balance}
+.institutions>span{display:block}
+.institutions>div{display:flex;justify-content:center;flex-wrap:wrap;column-gap:20px}
+.author-notes{font-size:13px;color:#506786;margin-top:5px;line-height:1.4}
+.author-notes span{margin:0 6px}
+@media(max-width:1000px){.byline{max-width:590px}}
+@media(max-width:700px){
+ .byline{margin-top:10px;line-height:1.55}
+ .byline>span{margin:0 .2em}
+ .institutions{font-size:14px;line-height:1.35}
+ .institutions>span{margin-top:3px}
+}
 .center-strip,.center-strip>div{display:flex;align-items:center;justify-content:center}
 .center-strip{margin:15px auto 0;gap:22px;background:white;width:fit-content;max-width:100%;padding:8px 23px;border:1px solid #dce6f4;border-radius:12px}
 .center-strip>span{font:600 12px/1.3 Arial;color:#526881;text-align:left;border-right:1px solid #d8e4f1;padding-right:19px;letter-spacing:.02em}
