@@ -142,3 +142,40 @@ body button[data-running]:hover{background:#164794;color:white}
 .evidence{background:linear-gradient(#eff6fd,#fff 48%);border-color:#d2e1ef}
 .evidence .cue{color:#203e60}
 #findings .section-title,#overview .section-title,#benchmark .section-title,.chapter h2{color:var(--navy)}
+
+/* Keep the project links independent of the case playback controls. */
+#explore .hero-actions{gap:12px;align-items:stretch}
+#explore .resource{
+ --surface:white;--edge:#cad8e9;
+ display:inline-flex;align-items:center;justify-content:center;gap:9px;
+ padding:0 18px;min-height:48px;white-space:nowrap;
+ font:600 16px/1.2 Arial,sans-serif;letter-spacing:-.015em;
+ background:var(--surface);color:#152944;border:1px solid var(--edge);border-radius:10px;
+ box-shadow:0 2px 4px #16395d0a,0 4px 12px #16395d08;
+ transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+#explore .resource svg{width:23px;height:23px}
+#explore .resource img,#explore .resource svg{flex:none}
+#explore .resource.primary{--surface:#2051ca;--edge:#2051ca;color:white}
+#explore .dataset{--surface:#fffaf0;--edge:#efd59a;color:#3e300e}
+#explore .dataset small{font:600 12px/1.4 Arial;color:#724809;background:#ffedba;border-radius:6px;padding:3px 7px}
+#explore .repo{--surface:#1c2534;--edge:#1c2534;color:white}
+#explore .repo svg{fill:currentColor;width:22px;height:22px}
+#explore .dataset svg{width:27px;height:25px}
+#explore .film-link{--edge:#e5cbd2;--surface:#fffafb}
+#explore .film-link svg{width:25px}
+#explore .resource:focus-visible{outline:3px solid #2478ca;outline-offset:4px}
+#explore .resource:hover{transform:translateY(-2px);box-shadow:0 6px 15px #173b6521;border-color:#8faacf;text-decoration:none}
+#explore .resource.primary:hover{--surface:#173faa}
+#explore .resource:active{transform:translateY(0)}
+#explore .configs button:is(:hover,[aria-pressed=true]){background:#2051ca;color:#fff}
+@media(max-width:790px){
+ #explore .hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:475px;gap:9px}
+ #explore .resource{min-height:46px;font-size:14px;padding:0 5px;gap:7px}
+ #explore .dataset small{display:none}
+ #explore .resource img,#explore .resource svg{width:21px;height:21px}
+ #explore .resource.dataset svg{width:24px;height:23px}
+}
+@media(max-width:360px){#explore .resource{font-size:13px;gap:4px}}
+@media(prefers-reduced-motion:reduce){#explore .resource{transition:none}#explore .resource:hover{transform:none}}
+@media(min-width:791px) and (max-width:880px){#explore .dataset small{display:none}}
